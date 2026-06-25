@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://b8gc3aurluobb"]
+
+[ext_resource type="Script" uid="uid://cfebwah26uom7" path="res://reddit_enemy/reddit_fiend.gd" id="1_jj0rd"]
+[ext_resource type="Texture2D" uid="uid://qtfr62p0ruv1" path="res://assets/icon.svg" id="1_lhix0"]
+[ext_resource type="Script" uid="uid://b3wth8k7fixne" path="res://reddit_enemy/reddit_state_machine.gd" id="3_jj0rd"]
+[ext_resource type="Script" uid="uid://bd26kvxuhtc2i" path="res://reddit_enemy/reddit_enemy_chase.gd" id="4_17jnc"]
+[ext_resource type="Script" uid="uid://cw27osegbjno2" path="res://reddit_enemy/reddit_enemy_patrol.gd" id="5_bvejp"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4qy7n"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_17jnc"]
+radius = 98.005104
+
+[node name="fiend" type="Node2D" unique_id=329248658]
+
+[node name="fiend" type="CharacterBody2D" parent="." unique_id=485599073]
+script = ExtResource("1_jj0rd")
+
+[node name="Icon" type="Sprite2D" parent="fiend" unique_id=1474696606]
+position = Vector2(0, 4.7683716e-07)
+scale = Vector2(0.17578125, 0.17578125)
+texture = ExtResource("1_lhix0")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="fiend" unique_id=661760002]
+shape = SubResource("CircleShape2D_4qy7n")
+
+[node name="Threatenings" type="Node" parent="fiend" unique_id=1950573634]
+script = ExtResource("3_jj0rd")
+
+[node name="chase" type="Node" parent="fiend/Threatenings" unique_id=582120859]
+script = ExtResource("4_17jnc")
+
+[node name="patrol" type="Node" parent="fiend/Threatenings" unique_id=1714931061]
+script = ExtResource("5_bvejp")
+
+[node name="Area2D" type="Area2D" parent="fiend" unique_id=1097847275]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="fiend/Area2D" unique_id=1898300333]
+shape = SubResource("CircleShape2D_17jnc")
+
+[node name="PathfindingPause" type="Timer" parent="fiend" unique_id=516415795]
+wait_time = 0.125
+autostart = true
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="fiend" unique_id=1252874940]
+path_desired_distance = 3.0
+target_desired_distance = 3.0
+navigation_layers = 254
+simplify_path = true
+avoidance_enabled = true
+debug_enabled = true
+debug_path_custom_color = Color(1, 0, 0, 1)
+
+[node name="RayCast2D" type="RayCast2D" parent="fiend" unique_id=8106703]
+
+[connection signal="body_entered" from="fiend/Area2D" to="fiend" method="_on_area_2d_body_entered"]
+[connection signal="body_exited" from="fiend/Area2D" to="fiend" method="_on_area_2d_body_exited"]
+[connection signal="timeout" from="fiend/PathfindingPause" to="fiend/Threatenings/chase" method="_on_pathfinding_pause_timeout"]
